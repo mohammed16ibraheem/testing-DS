@@ -1,0 +1,436 @@
+@import "tailwindcss";
+
+:root {
+  --brand: #0071ba;
+  --leaf: #259a47;
+  --leaf-light: #7ed79a;
+  --steel: #898d8e;
+  --navy: #071523;
+  --deep: #04101a;
+  --ink: #12283a;
+  --ease: cubic-bezier(0.2, 0.76, 0.28, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-display: var(--font-outfit), "Outfit", system-ui, sans-serif;
+  --color-brand: var(--brand);
+  --color-leaf: var(--leaf);
+  --color-leaf-light: var(--leaf-light);
+  --color-deep: var(--deep);
+}
+
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100%;
+  margin: 0;
+  background: var(--deep);
+  color: var(--ink);
+  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* svh first for older mobile browsers, then dvh so Android/iOS chrome does not leave a gap. */
+.page-shell {
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+}
+
+.wrap {
+  width: min(1240px, calc(100% - 24px));
+  margin-inline: auto;
+  padding-inline: max(0px, env(safe-area-inset-left)) max(0px, env(safe-area-inset-right));
+}
+
+@media (min-width: 640px) {
+  .wrap {
+    width: min(1240px, calc(100% - 64px));
+  }
+}
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+@media (min-width: 640px) {
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.18em;
+  }
+}
+
+.eyebrow-light {
+  color: var(--leaf-light);
+}
+
+.h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 8.5vw, 4.75rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  max-width: 18ch;
+  margin-inline: auto;
+  padding-inline: 0.25rem;
+}
+
+/* Motion uses transform/opacity only — Safari/iOS janks on filter + background-position loops. */
+.brand-line {
+  position: absolute;
+  overflow: hidden;
+  background-image: linear-gradient(90deg, var(--brand), var(--leaf), var(--steel), var(--leaf), var(--brand));
+  background-size: 200% 100%;
+  -webkit-animation: ds-line-flow 8s linear infinite;
+  animation: ds-line-flow 8s linear infinite;
+}
+
+.brand-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  -webkit-transform: translate3d(-100%, 0, 0);
+  transform: translate3d(-100%, 0, 0);
+  -webkit-animation: ds-line-sweep 3.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  animation: ds-line-sweep 3.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  will-change: transform;
+}
+
+@-webkit-keyframes ds-line-flow {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes ds-line-flow {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@-webkit-keyframes ds-line-sweep {
+  from {
+    -webkit-transform: translate3d(-100%, 0, 0);
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    -webkit-transform: translate3d(300%, 0, 0);
+    transform: translate3d(300%, 0, 0);
+  }
+}
+
+@keyframes ds-line-sweep {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(300%, 0, 0);
+  }
+}
+
+.ambient-wash {
+  position: absolute;
+  top: -12%;
+  right: -12%;
+  bottom: -12%;
+  left: -12%;
+  background:
+    radial-gradient(ellipse at 20% 15%, rgba(0, 113, 186, 0.28), transparent 55%),
+    radial-gradient(ellipse at 85% 80%, rgba(37, 154, 71, 0.2), transparent 50%),
+    linear-gradient(160deg, #04101a 0%, #0c2232 55%, #071523 100%);
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  -webkit-animation: ds-ambient 18s ease-in-out infinite alternate;
+  animation: ds-ambient 18s ease-in-out infinite alternate;
+  will-change: transform;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+@-webkit-keyframes ds-ambient {
+  from {
+    -webkit-transform: translate3d(-2.5%, -1.5%, 0) scale(1.02);
+    transform: translate3d(-2.5%, -1.5%, 0) scale(1.02);
+  }
+  to {
+    -webkit-transform: translate3d(2.5%, 2%, 0) scale(1.08);
+    transform: translate3d(2.5%, 2%, 0) scale(1.08);
+  }
+}
+
+@keyframes ds-ambient {
+  from {
+    transform: translate3d(-2.5%, -1.5%, 0) scale(1.02);
+  }
+  to {
+    transform: translate3d(2.5%, 2%, 0) scale(1.08);
+  }
+}
+
+.ring-breathe,
+.ring-breathe-slow {
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.ring-breathe {
+  -webkit-animation: ds-breathe 7s ease-in-out infinite;
+  animation: ds-breathe 7s ease-in-out infinite;
+}
+
+.ring-breathe-slow {
+  -webkit-animation: ds-breathe 10s ease-in-out infinite reverse;
+  animation: ds-breathe 10s ease-in-out infinite reverse;
+}
+
+@-webkit-keyframes ds-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    -webkit-transform: scale3d(1, 1, 1);
+    transform: scale3d(1, 1, 1);
+  }
+  50% {
+    opacity: 1;
+    -webkit-transform: scale3d(1.04, 1.04, 1);
+    transform: scale3d(1.04, 1.04, 1);
+  }
+}
+
+@keyframes ds-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale3d(1, 1, 1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale3d(1.04, 1.04, 1);
+  }
+}
+
+.logo-float {
+  display: block;
+  margin-inline: auto;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  -webkit-animation: ds-logo-float 5.5s ease-in-out infinite;
+  animation: ds-logo-float 5.5s ease-in-out infinite;
+  will-change: transform;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+@-webkit-keyframes ds-logo-float {
+  0%,
+  100% {
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    -webkit-transform: translate3d(0, -6px, 0);
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes ds-logo-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.dots {
+  display: inline-flex;
+  margin-inline-start: 0.1em;
+  letter-spacing: 0.02em;
+}
+
+.dots span {
+  opacity: 0.25;
+  -webkit-animation: ds-dot 1.4s ease-in-out infinite;
+  animation: ds-dot 1.4s ease-in-out infinite;
+}
+
+.dots span:nth-child(2) {
+  -webkit-animation-delay: 0.2s;
+  animation-delay: 0.2s;
+}
+
+.dots span:nth-child(3) {
+  -webkit-animation-delay: 0.4s;
+  animation-delay: 0.4s;
+}
+
+@-webkit-keyframes ds-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes ds-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+.pulse-bar {
+  width: min(120px, 40vw);
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--leaf-light), transparent);
+  opacity: 0.55;
+  -webkit-transform: scale3d(0.7, 1, 1);
+  transform: scale3d(0.7, 1, 1);
+  -webkit-transform-origin: center;
+  transform-origin: center;
+  -webkit-animation: ds-pulse-bar 2.4s ease-in-out infinite;
+  animation: ds-pulse-bar 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@-webkit-keyframes ds-pulse-bar {
+  0%,
+  100% {
+    opacity: 0.25;
+    -webkit-transform: scale3d(0.7, 1, 1);
+    transform: scale3d(0.7, 1, 1);
+  }
+  50% {
+    opacity: 0.85;
+    -webkit-transform: scale3d(1, 1, 1);
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+@keyframes ds-pulse-bar {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale3d(0.7, 1, 1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+.rise {
+  -webkit-animation: ds-rise 0.6s var(--ease) both;
+  animation: ds-rise 0.6s var(--ease) both;
+}
+
+@-webkit-keyframes ds-rise {
+  from {
+    opacity: 0;
+    -webkit-transform: translate3d(0, 18px, 0);
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ds-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Phones: keep loops, drop the heaviest layer so Android/Safari stay smooth. */
+@media (max-width: 640px) {
+  .ambient-wash {
+    -webkit-animation: none;
+    animation: none;
+    -webkit-transform: none;
+    transform: none;
+    will-change: auto;
+  }
+
+  .ring-breathe,
+  .ring-breathe-slow {
+    will-change: auto;
+  }
+
+  .logo-float {
+    will-change: auto;
+  }
+
+  .pulse-bar {
+    will-change: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-wash,
+  .ring-breathe,
+  .ring-breathe-slow,
+  .logo-float,
+  .dots span,
+  .pulse-bar,
+  .brand-line,
+  .brand-line::after,
+  .rise {
+    -webkit-animation: none !important;
+    animation: none !important;
+    -webkit-transition: none !important;
+    transition: none !important;
+  }
+
+  .logo-float,
+  .ring-breathe,
+  .ring-breathe-slow,
+  .pulse-bar,
+  .ambient-wash,
+  .brand-line::after {
+    -webkit-transform: none;
+    transform: none;
+    opacity: 1;
+  }
+
+  .dots span {
+    opacity: 0.7;
+  }
+}
