@@ -5,36 +5,61 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Globe, Menu, Search, X } from "lucide-react";
-import { brand, companies, nav, sectors } from "../data";
+import { brand, companies, sectors } from "../data";
+import { useLang } from "../i18n";
 import { answerQuestion } from "../yousef-answers";
 
 type Panel = "menu" | "search" | "ask" | null;
 type ChatMessage = { who: "yousef" | "you"; text: string; href?: string; label?: string };
 
-const searchIndex = [
-  ...nav.map((item) => ({ label: item.label, href: item.href, kind: "Page" })),
-  ...companies.map((item) => ({ label: item.name, href: "/companies", kind: "Company" })),
-  ...sectors.map((item) => ({ label: item.name, href: `/sectors#${item.id}`, kind: "Sector" })),
+const navHrefs = [
+  { href: "/", key: "home" as const },
+  { href: "/group", key: "group" as const },
+  { href: "/companies", key: "companies" as const },
+  { href: "/sectors", key: "sectors" as const },
+  { href: "/impact", key: "impact" as const },
+  { href: "/contact", key: "contact" as const },
 ];
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { lang, setLang, t, companyCopy } = useLang();
   const [panel, setPanel] = useState<Panel>(null);
   const [langOpen, setLangOpen] = useState(false);
-  const [lang, setLang] = useState<"en" | "ar">("en");
   const [query, setQuery] = useState("");
-  const [recent, setRecent] = useState<string[]>(["Recycling", "MDBC", "Al Yaqeen"]);
-  const [chat, setChat] = useState<ChatMessage[]>([
-    { who: "yousef", text: "Hala, how can we be of assistance?" },
-  ]);
+  const [recent, setRecent] = useState<string[]>([]);
+  const [chat, setChat] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const langRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setChat([{ who: "yousef", text: t.chrome.askHello }]);
+  }, [t.chrome.askHello]);
+
+  useEffect(() => {
+    setRecent(lang === "ar" ? ["إعادة التدوير", "MDBC", "اليقين"] : ["Recycling", "MDBC", "Al Yaqeen"]);
+  }, [lang]);
+
+  const searchIndex = useMemo(() => {
+    return [
+      ...navHrefs.map((item) => ({ label: t.nav[item.key], href: item.href, kind: t.chrome.page })),
+      ...companies.map((item) => {
+        const copy = companyCopy(item.id, item);
+        return { label: copy.name, href: "/companies", kind: t.chrome.company };
+      }),
+      ...sectors.map((item) => ({
+        label: t.sectorsUi[item.id as keyof typeof t.sectorsUi].name,
+        href: `/sectors#${item.id}`,
+        kind: t.chrome.sector,
+      })),
+    ];
+  }, [t, companyCopy]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
     return searchIndex.filter((item) => item.label.toLowerCase().includes(q)).slice(0, 8);
-  }, [query]);
+  }, [query, searchIndex]);
 
   useEffect(() => {
     function onDoc(event: MouseEvent) {
@@ -75,6 +100,13 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
     setDraft("");
   }
 
+  function pickLang(next: "en" | "ar") {
+    setLang(next);
+    setLangOpen(false);
+  }
+
+  const year = new Date().getFullYear();
+
   return (
     <div className="min-h-dvh bg-white pb-[calc(6.75rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
       <header className="fixed inset-x-0 top-0 z-50 hidden pt-[env(safe-area-inset-top,0px)] lg:block">
@@ -86,14 +118,14 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             onClick={() => setPanel(null)}
           >
             <Image src={brand.color} alt="" width={794} height={600} className="h-8 w-auto" />
-            <span className="truncate pr-1 text-[13px] font-medium tracking-tight text-navy">Diamond Star Group</span>
+            <span className="truncate px-1 text-[13px] font-medium tracking-tight text-navy">Diamond Star Group</span>
           </Link>
 
           <nav
             className="hidden items-center gap-1 rounded-full bg-white px-3 py-2 shadow-[0_10px_30px_-18px_rgba(5,25,45,0.55)] ring-1 ring-black/5 lg:flex"
             aria-label="Primary"
           >
-            {nav.map((item) => {
+            {navHrefs.map((item) => {
               const active = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <Link
@@ -103,7 +135,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                     active ? "text-navy underline decoration-leaf decoration-2 underline-offset-[10px]" : "text-[#888b8d] hover:text-navy"
                   }`}
                 >
-                  {item.label}
+                  {t.nav[item.key]}
                 </Link>
               );
             })}
@@ -113,55 +145,51 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-1 rounded-full bg-white px-2 py-1.5 shadow-[0_10px_30px_-18px_rgba(5,25,45,0.55)] ring-1 ring-black/5">
               <button
                 type="button"
-                className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-navy hover:bg-pale"
+                className={`inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-medium ${
+                  lang === "en" ? "bg-orange text-white" : "text-navy hover:bg-pale"
+                }`}
                 aria-expanded={langOpen}
                 aria-haspopup="listbox"
                 onClick={() => setLangOpen((open) => !open)}
-                style={{ fontFamily: "var(--font-arabic-fallback), var(--font-arabic)" }}
               >
                 <Globe className="h-4 w-4" />
-                {lang === "ar" ? "العربية" : "العربية"}
+                {lang === "en" ? t.chrome.english : t.chrome.arabic}
               </button>
-              <button type="button" className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-pale" aria-label="Search" onClick={() => open("search")}>
+              <button type="button" className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-pale" aria-label={t.chrome.search} onClick={() => open("search")}>
                 <Search className="h-4 w-4 text-navy" />
               </button>
             </div>
 
             {langOpen ? (
-              <div className="absolute top-[calc(100%+0.55rem)] right-0 min-w-[150px] overflow-hidden rounded-2xl bg-white p-2 shadow-[0_18px_40px_-20px_rgba(5,25,45,0.55)] ring-1 ring-black/5" role="listbox">
+              <div className="absolute top-[calc(100%+0.55rem)] end-0 min-w-[150px] overflow-hidden rounded-2xl bg-white p-2 shadow-[0_18px_40px_-20px_rgba(5,25,45,0.55)] ring-1 ring-black/5" role="listbox">
                 <button
                   type="button"
                   role="option"
                   aria-selected={lang === "ar"}
-                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-navy hover:bg-pale"
+                  className={`flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-start text-sm font-medium ${
+                    lang === "ar" ? "bg-orange text-white" : "text-navy hover:bg-pale"
+                  }`}
                   style={{ fontFamily: "var(--font-arabic-fallback), var(--font-arabic)" }}
-                  onClick={() => {
-                    setLang("ar");
-                    setLangOpen(false);
-                  }}
+                  onClick={() => pickLang("ar")}
                 >
                   <Globe className="h-4 w-4" />
-                  العربية
+                  {t.chrome.arabic}
                 </button>
                 <button
                   type="button"
                   role="option"
                   aria-selected={lang === "en"}
-                  className={`mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-bold tracking-wide uppercase ${
+                  className={`mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-start text-sm font-bold tracking-wide uppercase ${
                     lang === "en" ? "bg-orange text-white" : "text-navy hover:bg-pale"
                   }`}
-                  onClick={() => {
-                    setLang("en");
-                    setLangOpen(false);
-                  }}
+                  onClick={() => pickLang("en")}
                 >
                   <Globe className="h-4 w-4" />
-                  English
+                  {t.chrome.english}
                 </button>
               </div>
             ) : null}
           </div>
-
         </div>
       </header>
 
@@ -171,11 +199,11 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         <div className="wrap grid gap-10 py-14 lg:grid-cols-[1.2fr_1fr_1fr]">
           <div>
             <Image src={brand.white} alt="Diamond Star Group" width={794} height={600} className="h-12 w-auto sm:h-14" />
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#c6c6c6]">Specialist business across industry, resources and technology.</p>
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#c6c6c6]">{t.chrome.footerBlurb}</p>
           </div>
           <div>
-            <h2 className="text-sm font-medium tracking-[0.14em] uppercase">Connect with us</h2>
-            <p className="mt-4 text-sm text-[#c6c6c6]">Saudi Arabia · UAE</p>
+            <h2 className="text-sm font-medium tracking-[0.14em] uppercase">{t.chrome.connect}</h2>
+            <p className="mt-4 text-sm text-[#c6c6c6]">{t.chrome.presence}</p>
             <a href={`mailto:${brand.email}`} className="mt-2 block text-sm text-white hover:underline">
               {brand.email}
             </a>
@@ -184,12 +212,12 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             </a>
           </div>
           <div>
-            <h2 className="text-sm font-medium tracking-[0.14em] uppercase">Sectors</h2>
+            <h2 className="text-sm font-medium tracking-[0.14em] uppercase">{t.chrome.sectorsTitle}</h2>
             <ul className="mt-4 space-y-2 text-sm text-[#c6c6c6]">
               {sectors.map((item) => (
                 <li key={item.id}>
                   <Link href={`/sectors#${item.id}`} className="hover:text-white hover:underline">
-                    {item.name}
+                    {t.sectorsUi[item.id as keyof typeof t.sectorsUi].name}
                   </Link>
                 </li>
               ))}
@@ -198,8 +226,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         </div>
         <div className="border-t border-white/10">
           <div className="wrap flex flex-col gap-2 py-4 text-xs text-[#8fa6b5] sm:flex-row sm:items-center sm:justify-between">
-            <p>Copyright © {new Date().getFullYear()} All rights reserved</p>
-            <p>Privacy Policy | Terms & Conditions</p>
+            <p>{t.chrome.copyright.replace("{year}", String(year))}</p>
+            <p>{t.chrome.privacy}</p>
           </div>
         </div>
       </footer>
@@ -208,15 +236,15 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         <div className="dock-scrim absolute inset-x-0 bottom-0 h-24" aria-hidden="true" />
         <div className="relative px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:px-8">
           <nav className="dock mx-auto flex h-14 max-w-[20rem] items-center justify-between rounded-full px-7" aria-label="Mobile">
-            <button type="button" aria-label="Menu" className="relative inline-flex h-11 w-11 items-center justify-center touch-manipulation text-navy" onClick={() => open("menu")}>
+            <button type="button" aria-label={t.chrome.menu} className="relative inline-flex h-11 w-11 items-center justify-center touch-manipulation text-navy" onClick={() => open("menu")}>
               <Menu className="h-5 w-5" strokeWidth={2.25} />
               {panel === "menu" ? <span className="absolute bottom-0.5 h-0.5 w-4 rounded bg-orange" /> : null}
             </button>
-            <button type="button" aria-label="Ask Yousef" className="relative inline-flex h-11 w-11 items-center justify-center touch-manipulation" onClick={() => open("ask")}>
+            <button type="button" aria-label={t.chrome.ask} className="relative inline-flex h-11 w-11 items-center justify-center touch-manipulation" onClick={() => open("ask")}>
               <Image src={brand.color} alt="" width={40} height={40} className="h-8 w-8 object-contain" />
               {panel === "ask" ? <span className="absolute bottom-0.5 h-0.5 w-4 rounded bg-orange" /> : null}
             </button>
-            <button type="button" aria-label="Search" className="relative inline-flex h-11 w-11 items-center justify-center touch-manipulation text-navy" onClick={() => open("search")}>
+            <button type="button" aria-label={t.chrome.search} className="relative inline-flex h-11 w-11 items-center justify-center touch-manipulation text-navy" onClick={() => open("search")}>
               <Search className="h-5 w-5" strokeWidth={2.25} />
               {panel === "search" ? <span className="absolute bottom-0.5 h-0.5 w-4 rounded bg-orange" /> : null}
             </button>
@@ -226,8 +254,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
       <button
         type="button"
-        aria-label="Ask Yousef"
-        className="fixed right-5 bottom-[max(2rem,env(safe-area-inset-bottom))] z-40 hidden h-14 w-14 items-center justify-center rounded-full bg-white shadow-[0_16px_40px_-18px_rgba(5,25,45,0.55)] ring-1 ring-black/5 lg:flex"
+        aria-label={t.chrome.ask}
+        className="fixed end-5 bottom-[max(2rem,env(safe-area-inset-bottom))] z-40 hidden h-14 w-14 items-center justify-center rounded-full bg-white shadow-[0_16px_40px_-18px_rgba(5,25,45,0.55)] ring-1 ring-black/5 lg:flex"
         onClick={() => open("ask")}
       >
         <Image src={brand.color} alt="" width={36} height={36} className="h-9 w-9 object-contain" />
@@ -240,7 +268,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             {panel === "menu" ? (
               <div className="flex h-full flex-col p-6">
                 <ul className="space-y-5">
-                  {nav.map((item) => {
+                  {navHrefs.map((item) => {
                     const active = pathname === item.href;
                     return (
                       <li key={item.href}>
@@ -249,21 +277,37 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                           className={`text-xl font-medium tracking-wide uppercase ${active ? "text-navy underline decoration-orange decoration-4 underline-offset-8" : "text-[#9aa3ad]"}`}
                           onClick={() => setPanel(null)}
                         >
-                          {item.label}
+                          {t.nav[item.key]}
                         </Link>
                       </li>
                     );
                   })}
                 </ul>
-                <p className="mt-auto flex items-center gap-2 pt-8 text-[#9aa3ad]" style={{ fontFamily: "var(--font-arabic-fallback), var(--font-arabic)" }}>
-                  <Globe className="h-4 w-4" /> العربية
-                </p>
+                <div className="mt-auto flex flex-wrap gap-2 pt-8">
+                  <button
+                    type="button"
+                    className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium ${lang === "ar" ? "bg-orange text-white" : "bg-white text-navy ring-1 ring-navy/15"}`}
+                    style={{ fontFamily: "var(--font-arabic-fallback), var(--font-arabic)" }}
+                    onClick={() => pickLang("ar")}
+                  >
+                    <Globe className="h-4 w-4" />
+                    {t.chrome.arabic}
+                  </button>
+                  <button
+                    type="button"
+                    className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold uppercase ${lang === "en" ? "bg-orange text-white" : "bg-white text-navy ring-1 ring-navy/15"}`}
+                    onClick={() => pickLang("en")}
+                  >
+                    <Globe className="h-4 w-4" />
+                    {t.chrome.english}
+                  </button>
+                </div>
               </div>
             ) : null}
 
             {panel === "search" ? (
               <div className="flex h-full flex-col p-5">
-                <h2 className="text-center text-lg font-medium text-navy">Results:</h2>
+                <h2 className="text-center text-lg font-medium text-navy">{t.chrome.results}</h2>
                 <div className="mt-4 min-h-40 flex-1 overflow-auto">
                   {results.length ? (
                     <ul className="space-y-2">
@@ -277,11 +321,11 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                       ))}
                     </ul>
                   ) : (
-                    <p className="px-2 text-center text-sm text-muted">{query ? "No matching pages." : "Type to search companies, sectors and pages."}</p>
+                    <p className="px-2 text-center text-sm text-muted">{query ? t.chrome.noMatch : t.chrome.typeSearch}</p>
                   )}
                 </div>
                 <div className="border-t border-navy/10 pt-4">
-                  <p className="text-sm font-medium text-navy">Recently searched:</p>
+                  <p className="text-sm font-medium text-navy">{t.chrome.recently}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {recent.map((item) => (
                       <button key={item} type="button" className="rounded-full border border-navy/30 bg-white px-3 py-1.5 text-xs font-medium text-navy" onClick={() => runSearch(item)}>
@@ -299,8 +343,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                     <input
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
-                      placeholder="SEARCH"
-                      className="min-h-12 flex-1 rounded-full border border-navy/20 bg-white px-5 text-base italic tracking-wide uppercase outline-none placeholder:text-[#b0b8c0]"
+                      placeholder={t.chrome.searchPh}
+                      className="min-h-12 flex-1 rounded-full border border-navy/20 bg-white px-5 text-base outline-none placeholder:text-[#b0b8c0]"
                     />
                     <button type="button" aria-label="Close search" className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-navy/30 bg-white" onClick={() => setPanel(null)}>
                       <X className="h-5 w-5" />
@@ -312,7 +356,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
             {panel === "ask" ? (
               <div className="flex h-full flex-col p-5">
-                <h2 className="text-center text-lg font-medium text-orange">Ask Yousef</h2>
+                <h2 className="text-center text-lg font-medium text-orange">{t.chrome.ask}</h2>
                 <div className="mt-4 flex-1 space-y-3 overflow-auto">
                   {chat.map((message, index) => (
                     <div key={`${message.who}-${index}`} className={`flex ${message.who === "you" ? "justify-end" : "justify-start"}`}>
@@ -337,8 +381,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                   <input
                     value={draft}
                     onChange={(event) => setDraft(event.target.value)}
-                    placeholder="TYPE HERE"
-                    className="min-h-12 flex-1 rounded-full border border-navy/20 bg-white px-5 text-base italic tracking-wide uppercase outline-none placeholder:text-[#b0b8c0]"
+                    placeholder={t.chrome.typeHere}
+                    className="min-h-12 flex-1 rounded-full border border-navy/20 bg-white px-5 text-base outline-none placeholder:text-[#b0b8c0]"
                   />
                   <button type="submit" aria-label="Send" className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-navy/30 bg-white">
                     <Check className="h-5 w-5" />

@@ -26,8 +26,8 @@ export function PageHero({
             className={`absolute inset-0 ${
               overlayClassName ??
               (light
-                ? "bg-linear-to-r from-white via-white/85 to-white/35"
-                : "bg-linear-to-r from-[#05192d] via-[#05192d]/88 to-[#05192d]/45")
+                ? "bg-linear-to-r from-white via-white/85 to-white/35 rtl:bg-linear-to-l"
+                : "bg-linear-to-r from-[#05192d] via-[#05192d]/88 to-[#05192d]/45 rtl:bg-linear-to-l")
             }`}
           />
         </>

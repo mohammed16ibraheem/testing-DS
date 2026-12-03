@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Sans_Arabic } from "next/font/google";
+import "@fontsource-variable/manrope/wght.css";
+import "@fontsource-variable/source-sans-3/wght.css";
 import { SiteChrome } from "./components/site-chrome";
+import { LangProvider } from "./i18n";
 import "./globals.css";
 
-/* Design uses Helvetica Neue (+ 29LT Bukra for Arabic). Helvetica Neue ships on Apple;
-   Windows falls back to Helvetica/Arial. Noto Sans Arabic covers Arabic UI labels. */
+/* Manrope (headings) + Source Sans 3 (body). Noto Sans Arabic for AR UI. */
 const arabic = Noto_Sans_Arabic({
   subsets: ["arabic"],
   weight: ["400", "500", "700"],
@@ -30,9 +32,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${arabic.variable} h-full`}>
+    <html lang="en" className={`${arabic.variable} h-full`} suppressHydrationWarning>
       <body className="min-h-full overflow-x-clip antialiased">
-        <SiteChrome>{children}</SiteChrome>
+        <LangProvider>
+          <SiteChrome>{children}</SiteChrome>
+        </LangProvider>
       </body>
     </html>
   );
