@@ -89,12 +89,12 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         <div className="wrap flex items-center justify-between gap-2 py-3 sm:gap-3 sm:py-5">
           <Link
             href="/"
-            className="inline-flex max-w-[min(100%,16rem)] shrink-0 items-center gap-2 rounded-full bg-white px-2.5 py-2 shadow-[0_10px_30px_-18px_rgba(5,25,45,0.55)] ring-1 ring-black/5 sm:px-3"
+            className="inline-flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-2 shadow-[0_10px_30px_-18px_rgba(5,25,45,0.55)] ring-1 ring-black/5 lg:h-auto lg:w-auto lg:max-w-[min(100%,16rem)] lg:gap-2 lg:overflow-visible lg:p-0 lg:px-3 lg:py-2"
             aria-label="Diamond Star Group home"
             onClick={() => setPanel(null)}
           >
-            <Image src={brand.color} alt="" width={794} height={600} className="h-7 w-auto sm:h-8" />
-            <span className="hidden truncate pr-1 text-[13px] font-medium tracking-tight text-navy sm:inline">Diamond Star Group</span>
+            <Image src={brand.color} alt="" width={794} height={600} className="h-9 w-auto max-w-full object-contain lg:h-8" />
+            <span className="hidden truncate pr-1 text-[13px] font-medium tracking-tight text-navy lg:inline">Diamond Star Group</span>
           </Link>
 
           <nav
@@ -170,9 +170,6 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             ) : null}
           </div>
 
-          <button type="button" className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white shadow ring-1 ring-black/5 lg:hidden" aria-label="Menu" onClick={() => open("menu")}>
-            <Menu className="h-5 w-5 text-navy" />
-          </button>
         </div>
       </header>
 
@@ -215,18 +212,18 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         </div>
       </footer>
 
-      <div className="fixed inset-x-0 bottom-0 z-50 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4 lg:hidden">
-        <nav className="dock mx-auto flex h-14 max-w-sm items-center justify-around rounded-full px-4 sm:px-6" aria-label="Mobile">
-          <button type="button" aria-label="Menu" className="relative inline-flex h-11 w-11 items-center justify-center touch-manipulation" onClick={() => open("menu")}>
-            <Menu className="h-5 w-5 text-navy" />
+      <div className="fixed inset-x-0 bottom-0 z-50 px-5 pb-[max(0.85rem,env(safe-area-inset-bottom))] sm:px-8 lg:hidden">
+        <nav className="dock mx-auto flex h-[3.75rem] max-w-[22rem] items-center justify-around rounded-full px-8" aria-label="Mobile">
+          <button type="button" aria-label="Menu" className="relative inline-flex h-12 w-12 items-center justify-center touch-manipulation text-navy" onClick={() => open("menu")}>
+            <Menu className="h-6 w-6" strokeWidth={2.25} />
             {panel === "menu" ? <span className="absolute bottom-1 h-0.5 w-5 rounded bg-orange" /> : null}
           </button>
-          <button type="button" aria-label="Ask Yousef" className="relative inline-flex h-11 w-11 items-center justify-center touch-manipulation text-navy" onClick={() => open("ask")}>
-            <StarMark className="h-6 w-6" />
+          <button type="button" aria-label="Ask Yousef" className="relative inline-flex h-12 w-12 items-center justify-center touch-manipulation text-navy" onClick={() => open("ask")}>
+            <StarMark className="h-7 w-7" />
             {panel === "ask" ? <span className="absolute bottom-1 h-0.5 w-5 rounded bg-orange" /> : null}
           </button>
-          <button type="button" aria-label="Search" className="relative inline-flex h-11 w-11 items-center justify-center touch-manipulation" onClick={() => open("search")}>
-            <Search className="h-5 w-5 text-navy" />
+          <button type="button" aria-label="Search" className="relative inline-flex h-12 w-12 items-center justify-center touch-manipulation text-navy" onClick={() => open("search")}>
+            <Search className="h-6 w-6" strokeWidth={2.25} />
             {panel === "search" ? <span className="absolute bottom-1 h-0.5 w-5 rounded bg-orange" /> : null}
           </button>
         </nav>
