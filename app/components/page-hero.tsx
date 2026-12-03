@@ -32,7 +32,7 @@ export function PageHero({
           />
         </>
       ) : null}
-      <div className="wrap relative py-16 pt-[calc(6.5rem+env(safe-area-inset-top,0px))] sm:py-28 sm:pt-32">
+      <div className="wrap relative py-16 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] sm:pb-28 sm:pt-16 lg:py-28 lg:pt-32">
         <p className={`eyebrow ${light ? "" : "text-[#9ec0d4]"}`}>{eyebrow}</p>
         <h1 className="h1 mt-3 max-w-4xl">{title}</h1>
         <p className={`mt-5 max-w-2xl text-base leading-relaxed sm:text-lg ${light ? "text-muted" : "text-[#d0dee7]"}`}>{body}</p>

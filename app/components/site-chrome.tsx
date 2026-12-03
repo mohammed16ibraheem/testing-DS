@@ -17,14 +17,6 @@ const searchIndex = [
   ...sectors.map((item) => ({ label: item.name, href: `/sectors#${item.id}`, kind: "Sector" })),
 ];
 
-function StarMark({ className = "h-5 w-5" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <path fill="currentColor" d="M16 2.5 19.2 12.5 29.5 16 19.2 19.5 16 29.5 12.8 19.5 2.5 16 12.8 12.5Z" />
-    </svg>
-  );
-}
-
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [panel, setPanel] = useState<Panel>(null);
@@ -84,17 +76,17 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-dvh bg-white pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
-      <header className="fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top,0px)]">
+    <div className="min-h-dvh bg-white pb-[calc(6.75rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
+      <header className="fixed inset-x-0 top-0 z-50 hidden pt-[env(safe-area-inset-top,0px)] lg:block">
         <div className="wrap flex items-center justify-between gap-2 py-3 sm:gap-3 sm:py-5">
           <Link
             href="/"
-            className="inline-flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-2 shadow-[0_10px_30px_-18px_rgba(5,25,45,0.55)] ring-1 ring-black/5 lg:h-auto lg:w-auto lg:max-w-[min(100%,16rem)] lg:gap-2 lg:overflow-visible lg:p-0 lg:px-3 lg:py-2"
+            className="inline-flex max-w-[min(100%,16rem)] shrink-0 items-center gap-2 rounded-full bg-white px-3 py-2 shadow-[0_10px_30px_-18px_rgba(5,25,45,0.55)] ring-1 ring-black/5"
             aria-label="Diamond Star Group home"
             onClick={() => setPanel(null)}
           >
-            <Image src={brand.color} alt="" width={794} height={600} className="h-9 w-auto max-w-full object-contain lg:h-8" />
-            <span className="hidden truncate pr-1 text-[13px] font-medium tracking-tight text-navy lg:inline">Diamond Star Group</span>
+            <Image src={brand.color} alt="" width={794} height={600} className="h-8 w-auto" />
+            <span className="truncate pr-1 text-[13px] font-medium tracking-tight text-navy">Diamond Star Group</span>
           </Link>
 
           <nav
@@ -212,21 +204,24 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         </div>
       </footer>
 
-      <div className="fixed inset-x-0 bottom-0 z-50 px-5 pb-[max(0.85rem,env(safe-area-inset-bottom))] sm:px-8 lg:hidden">
-        <nav className="dock mx-auto flex h-[3.75rem] max-w-[22rem] items-center justify-around rounded-full px-8" aria-label="Mobile">
-          <button type="button" aria-label="Menu" className="relative inline-flex h-12 w-12 items-center justify-center touch-manipulation text-navy" onClick={() => open("menu")}>
-            <Menu className="h-6 w-6" strokeWidth={2.25} />
-            {panel === "menu" ? <span className="absolute bottom-1 h-0.5 w-5 rounded bg-orange" /> : null}
-          </button>
-          <button type="button" aria-label="Ask Yousef" className="relative inline-flex h-12 w-12 items-center justify-center touch-manipulation text-navy" onClick={() => open("ask")}>
-            <StarMark className="h-7 w-7" />
-            {panel === "ask" ? <span className="absolute bottom-1 h-0.5 w-5 rounded bg-orange" /> : null}
-          </button>
-          <button type="button" aria-label="Search" className="relative inline-flex h-12 w-12 items-center justify-center touch-manipulation text-navy" onClick={() => open("search")}>
-            <Search className="h-6 w-6" strokeWidth={2.25} />
-            {panel === "search" ? <span className="absolute bottom-1 h-0.5 w-5 rounded bg-orange" /> : null}
-          </button>
-        </nav>
+      <div className="fixed inset-x-0 bottom-0 z-50 lg:hidden">
+        <div className="dock-scrim absolute inset-x-0 bottom-0 h-24" aria-hidden="true" />
+        <div className="relative px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:px-8">
+          <nav className="dock mx-auto flex h-14 max-w-[20rem] items-center justify-between rounded-full px-7" aria-label="Mobile">
+            <button type="button" aria-label="Menu" className="relative inline-flex h-11 w-11 items-center justify-center touch-manipulation text-navy" onClick={() => open("menu")}>
+              <Menu className="h-5 w-5" strokeWidth={2.25} />
+              {panel === "menu" ? <span className="absolute bottom-0.5 h-0.5 w-4 rounded bg-orange" /> : null}
+            </button>
+            <button type="button" aria-label="Ask Yousef" className="relative inline-flex h-11 w-11 items-center justify-center touch-manipulation" onClick={() => open("ask")}>
+              <Image src={brand.color} alt="" width={40} height={40} className="h-8 w-8 object-contain" />
+              {panel === "ask" ? <span className="absolute bottom-0.5 h-0.5 w-4 rounded bg-orange" /> : null}
+            </button>
+            <button type="button" aria-label="Search" className="relative inline-flex h-11 w-11 items-center justify-center touch-manipulation text-navy" onClick={() => open("search")}>
+              <Search className="h-5 w-5" strokeWidth={2.25} />
+              {panel === "search" ? <span className="absolute bottom-0.5 h-0.5 w-4 rounded bg-orange" /> : null}
+            </button>
+          </nav>
+        </div>
       </div>
 
       <button

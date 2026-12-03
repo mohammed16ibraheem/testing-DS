@@ -69,7 +69,7 @@ export default function HomePage() {
           <div className="absolute inset-x-0 bottom-0 h-48 bg-linear-to-t from-white via-white/80 to-transparent" />
         </div>
 
-        <div className="hero-min wrap relative flex flex-col justify-center pt-[calc(6.5rem+env(safe-area-inset-top,0px))] pb-8 sm:pt-32 sm:pb-10">
+        <div className="hero-min wrap relative flex flex-col justify-center pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-8 sm:pb-10 lg:pt-32">
           <div className="max-w-xl rounded-3xl bg-white/70 p-5 backdrop-blur-[2px] sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
             <p className="eyebrow tracking-[0.18em] text-[#75797a]">Industry / Resources / Technology</p>
             <h1 className="h1 mt-4 text-navy">
