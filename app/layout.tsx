@@ -1,38 +1,39 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Outfit } from "next/font/google";
+import { Noto_Sans_Arabic } from "next/font/google";
+import { SiteChrome } from "./components/site-chrome";
 import "./globals.css";
 
-const outfit = Outfit({
-  subsets: ["latin"],
-  variable: "--font-outfit",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
+/* Design uses Helvetica Neue (+ 29LT Bukra for Arabic). Helvetica Neue ships on Apple;
+   Windows falls back to Helvetica/Arial. Noto Sans Arabic covers Arabic UI labels. */
+const arabic = Noto_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "500", "700"],
+  variable: "--font-arabic-fallback",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "We're working on it | Diamond Star Group",
-  description: "This part of the Diamond Star Group website is still being prepared.",
-  robots: { index: false, follow: true },
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Diamond Star" },
-  formatDetection: { telephone: false },
+  title: {
+    default: "Diamond Star Group",
+    template: "%s | Diamond Star Group",
+  },
+  description:
+    "Discover products, industrial capabilities and business solutions across recycling, engineering, materials trading, technology, real estate, fragrances and food.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#04101a",
+  themeColor: "#05192d",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${outfit.variable} ${inter.variable} h-full`}>
-      <body className="min-h-full overflow-x-clip font-sans antialiased">{children}</body>
+    <html lang="en" className={`${arabic.variable} h-full`}>
+      <body className="min-h-full overflow-x-clip antialiased">
+        <SiteChrome>{children}</SiteChrome>
+      </body>
     </html>
   );
 }
